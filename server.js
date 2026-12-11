@@ -1,6 +1,16 @@
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+require("dotenv").config({ path: "./config.env" });
+const { MongoClient, ObjectId } = require("mongodb");
+
+// MongoDB connection (native driver)
+const uri = process.env.MONGODB_PREFIX +
+            process.env.MONGODB_USERNAME + ":" +
+            process.env.MONGODB_PASSWORD +
+            process.env.MONGODB_URL;
+const client = new MongoClient(uri);
+const db = client.db("afterschool");
 
 const app = express();
 app.use(cors());
@@ -23,12 +33,30 @@ app.use("/images", function (request, response) {
   response.status(404).json({ error: "Image not found: " + request.url });
 });
 
+// GET all lessons
+app.get("/lessons", async function (request, response) {
+  try {
+    const lessons = await db.collection("lesson").find({}).toArray();
+    response.json(lessons);
+  } catch (err) {
+    response.status(500).json({ error: err.message });
+  }
+});
+
 // Anything not matched above
 app.use(function (request, response) {
   response.status(404).json({ error: "Route not found" });
 });
 
+// Connect to MongoDB, then start the server
 const port = process.env.PORT || 3000;
-app.listen(port, function () {
-  console.log("Server running on port " + port);
-});
+client.connect()
+  .then(function () {
+    console.log("Connected to MongoDB");
+    app.listen(port, function () {
+      console.log("Server running on port " + port);
+    });
+  })
+  .catch(function (err) {
+    console.error("Could not connect to MongoDB:", err);
+  });
