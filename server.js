@@ -43,6 +43,29 @@ app.get("/lessons", async function (request, response) {
   }
 });
 
+// POST a new order
+app.post("/orders", async function (request, response) {
+  try {
+    const result = await db.collection("order").insertOne(request.body);
+    response.json(result);
+  } catch (err) {
+    response.status(500).json({ error: err.message });
+  }
+});
+
+// PUT - update any attribute(s) of one lesson
+app.put("/lessons/:id", async function (request, response) {
+  try {
+    const result = await db.collection("lesson").updateOne(
+      { _id: new ObjectId(request.params.id) },
+      { $set: request.body }
+    );
+    response.json(result);
+  } catch (err) {
+    response.status(500).json({ error: err.message });
+  }
+});
+
 // Anything not matched above
 app.use(function (request, response) {
   response.status(404).json({ error: "Route not found" });
