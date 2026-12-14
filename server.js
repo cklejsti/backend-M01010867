@@ -61,6 +61,9 @@ app.put("/lessons/:id", async function (request, response) {
       { _id: new ObjectId(request.params.id) },    // id from the URL, converted to ObjectId
       { $set: request.body }                      // set only the fields sent, to any value
     );
+    if (result.matchedCount === 0) {
+      return response.status(404).json({ error: "Lesson not found" });
+    }
     response.json(result);
   } catch (err) {
     response.status(500).json({ error: err.message });
