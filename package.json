@@ -1,7 +1,7 @@
 {
   "name": "backend-m01010867",
   "version": "1.0.0",
-  "description": "",
+  "description": "After School Classes REST API (CST3144)",
   "main": "index.js",
   "scripts": {
     "start": "node server.js"
@@ -11,7 +11,7 @@
     "url": "git+https://github.com/cklejsti/backend-M01010867.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "Klejsti Carciu",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
