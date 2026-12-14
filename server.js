@@ -1,8 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
-require("dotenv").config({ path: "./config.env" });
-const { MongoClient, ObjectId } = require("mongodb");
+require("dotenv").config({ path: "./config.env" }); // loads DB login from config.env (not on GitHub)
+const { MongoClient, ObjectId } = require("mongodb"); // native driver, no Mongoose
 
 // MongoDB connection (native driver)
 const uri = process.env.MONGODB_PREFIX +
@@ -13,30 +13,31 @@ const client = new MongoClient(uri);
 const db = client.db("afterschool");
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+app.use(cors());          // allow requests from the front end (different origin)
+app.use(express.json()); // turn JSON bodies into request.body
 
-// Middleware 1: logger
+// Middleware 1: logger  prints every request (shown in Render logs)
 app.use(function (request, response, next) {
   const time = new Date().toISOString();
   console.log("[" + time + "] " + request.method + " " + request.url);
   if (request.method === "POST" || request.method === "PUT") {
     console.log("  Body: " + JSON.stringify(request.body));
   }
-  next();
+  next();   // pass the request on, otherwise it would hang
 });
 
 // Middleware 2: static lesson images
 const imagePath = path.resolve(__dirname, "images");
-app.use("/images", express.static(imagePath));
+app.use("/images", express.static(imagePath));  // sends the file if it exists
 app.use("/images", function (request, response) {
+  // only reached if the image was not found
   response.status(404).json({ error: "Image not found: " + request.url });
 });
 
 // GET all lessons
 app.get("/lessons", async function (request, response) {
   try {
-    const lessons = await db.collection("lesson").find({}).toArray();
+    const lessons = await db.collection("lesson").find({}).toArray(); // {} = no filter
     response.json(lessons);
   } catch (err) {
     response.status(500).json({ error: err.message });
@@ -57,8 +58,8 @@ app.post("/orders", async function (request, response) {
 app.put("/lessons/:id", async function (request, response) {
   try {
     const result = await db.collection("lesson").updateOne(
-      { _id: new ObjectId(request.params.id) },
-      { $set: request.body }
+      { _id: new ObjectId(request.params.id) },    // id from the URL, converted to ObjectId
+      { $set: request.body }                      // set only the fields sent, to any value
     );
     response.json(result);
   } catch (err) {
@@ -98,7 +99,7 @@ app.use(function (request, response) {
 });
 
 // Connect to MongoDB, then start the server
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 3000;  // Render sets PORT, 3000 locally
 client.connect()
   .then(function () {
     console.log("Connected to MongoDB");
