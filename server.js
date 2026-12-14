@@ -47,6 +47,9 @@ app.get("/lessons", async function (request, response) {
 // POST a new order
 app.post("/orders", async function (request, response) {
   try {
+    if (!request.body.name || !request.body.phone) {
+      return response.status(400).json({ error: "Name and phone are required" });
+    }
     const result = await db.collection("order").insertOne(request.body);
     response.json(result);
   } catch (err) {
