@@ -66,6 +66,32 @@ app.put("/lessons/:id", async function (request, response) {
   }
 });
 
+// CHALLENGE: enrolment - how many spaces of a lesson have been bought
+app.get("/enrolment/:lessonid", async function (request, response) {
+  try {
+    const lessonId = request.params.lessonid;
+
+    // find every order that contains this lesson
+    const orders = await db.collection("order")
+      .find({ "lessons.lessonId": lessonId })
+      .toArray();
+
+    // add up the spaces bought for this lesson across those orders
+    let total = 0;
+    for (const order of orders) {
+      for (const item of order.lessons) {
+        if (item.lessonId === lessonId) {
+          total += item.spaces;
+        }
+      }
+    }
+
+    response.json({ lessonId: lessonId, enrolment: total });
+  } catch (err) {
+    response.status(500).json({ error: err.message });
+  }
+});
+
 // Anything not matched above
 app.use(function (request, response) {
   response.status(404).json({ error: "Route not found" });
